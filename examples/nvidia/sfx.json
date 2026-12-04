@@ -1,0 +1,30 @@
+{
+  "volume_scale": 0.7,
+  "music": {"file": "bgm.wav", "volume": 0.15, "media_start": 2.0, "fade_in": 0.6, "fade_out": 2.2},
+  "sounds": [
+    {"file": "night.mp3", "at": 0, "volume": 0.28, "bed": true, "dur": 9.4},
+    {"file": "door.mp3", "at": 0.62, "volume": 0.55},
+    {"file": "whoosh-short.mp3", "at": "headline", "offset": -0.5, "volume": 0.45},
+    {"file": "buzz.mp3", "at": "headline", "offset": -0.2, "volume": 0.4},
+    {"file": "click.mp3", "at": "headline", "offset": -0.2, "volume": 0.42},
+    {"file": "click-soft.mp3", "at": "headline", "offset": 0.25, "volume": 0.5},
+    {"file": "click.mp3", "at": "headline", "offset": 0.65, "volume": 0.42},
+    {"file": "click-soft.mp3", "at": "headline", "offset": 1.07, "volume": 0.5},
+    {"file": "thud.mp3", "at": 8.75, "volume": 0.8},
+    {"file": "pop.mp3", "at": "where", "volume": 0.5},
+    {"file": "whoosh.mp3", "at": 11.75, "volume": 0.6},
+    {"file": "shutter.mp3", "at": "banned", "offset": -0.03, "volume": 0.85},
+    {"file": "boing.mp3", "at": "banned", "offset": 0.04, "volume": 0.55},
+    {"file": "stamp.mp3", "at": "banned", "offset": 0.1, "volume": 0.7},
+    {"file": "needle.mp3", "at": "zero", "offset": -0.39, "volume": 0.6},
+    {"file": "typing.mp3", "at": "singapore", "offset": -0.4, "volume": 0.35},
+    {"file": "riser.mp3", "at": "singapore", "volume": 0.3, "dur": 3.6},
+    {"file": "impact-bass-2.mp3", "at": "singapore", "volume": 0.55},
+    {"file": "coin.mp3", "at": "billions", "offset": 0.02, "volume": 0.45},
+    {"file": "pop.mp3", "at": "alice", "offset": -0.07, "volume": 0.5},
+    {"file": "pop.mp3", "at": "same", "volume": 0.4},
+    {"file": "stamp.mp3", "at": "investigating", "volume": 0.7},
+    {"file": "pop.mp3", "at": "denies", "offset": -0.4, "volume": 0.45},
+    {"file": "click-soft.mp3", "at": "chips", "offset": -0.09, "volume": 0.6}
+  ]
+}

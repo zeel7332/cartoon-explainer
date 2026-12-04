@@ -1,0 +1,11 @@
+{
+  "name": "cartoon-explainer-market",
+  "owner": { "name": "cartoon-explainer contributors" },
+  "plugins": [
+    {
+      "name": "cartoon-explainer",
+      "source": "./",
+      "description": "Story → approved script → flat-vector caricature explainer film (HyperFrames)."
+    }
+  ]
+}

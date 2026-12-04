@@ -1,0 +1,7 @@
+{
+  "name": "cartoon-explainer",
+  "version": "0.1.0",
+  "description": "Turn any story into a flat-vector caricature explainer film: a script skill (story → drafts → approved FINAL script with word cues) and a video skill (FINAL script → voice → synced HyperFrames animation → render).",
+  "author": { "name": "cartoon-explainer contributors" },
+  "keywords": ["video", "animation", "explainer", "hyperframes", "script", "caricature"]
+}

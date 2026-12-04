@@ -1,0 +1,79 @@
+<template>
+  <!-- Generic cartoon-explainer film. Kit-managed: film.py may overwrite it. Put film-specific overlays in assets/overlay.js. -->
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0E1226; font-family: Outfit, sans-serif; }
+    #stage { position: absolute; left: 0; top: 0; }
+    .ov { position: absolute; opacity: 0; pointer-events: none; }
+    #ovl { position: absolute; inset: 0; pointer-events: none; }
+    #flashW { left: 0; top: 0; width: 100%; height: 100%; background: #FFFFFF; }
+    #dip { left: 0; top: 0; width: 100%; height: 100%; background: #07080F; }
+    #warm { left: 0; top: 0; width: 100%; height: 100%; background: #FFE3A6; }
+    #note { right: 64px; bottom: 30px; font-size: 28px; font-weight: 600; color: #F4EFE6; background: rgba(16,14,26,0.62); padding: 4px 16px; border-radius: 10px; white-space: nowrap; }
+    #grain { left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); opacity: 0.075; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='320' height='320' filter='url(%23n)'/></svg>"); }
+    #vig { left: 0; top: 0; width: 100%; height: 100%; background: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0,0,0,0) 58%, rgba(14,10,24,0.42) 100%); }
+  </style>
+
+  <div id="root" data-composition-id="film">
+    <svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+    <div id="flashW" class="ov"></div>
+    <div id="ovl"></div>
+    <div id="note" class="ov"></div>
+    <div id="warm" class="ov"></div>
+    <div id="dip" class="ov"></div>
+    <div id="vig" class="ov" style="opacity:1"></div>
+    <div id="grain" class="ov" style="opacity:0.075"></div>
+  </div>
+
+  <script>
+    (function () {
+      const FILM = window.FILM, R = window.RIG, X = window.FX;
+      const { prog, win, E } = X;
+      const $ = (id) => document.getElementById(id);
+      const W = FILM.width || 1920, H = FILM.height || 1080;
+      const svg = $("stage"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      X.defs(svg);
+      const host = R.el("g", { id: "scenes" }, svg);
+      // scenes: each scene file registered window.SCENES[id]; same_as lets one scene object play several windows
+      const list = [];
+      FILM.scenes.forEach((s) => {
+        const target = s.same_as || s.id; let e = list.find((x) => x.id === target);
+        if (!e) { const impl = window.SCENES[target]; if (!impl) { console.warn("[film] no scene registered for", target); return; } e = { id: target, impl, wins: [] }; list.push(e); }
+        e.wins.push([s.start, s.end]);
+      });
+      list.forEach((e) => { e.g = R.el("g", { id: "host-" + e.id }, host); e.impl.build(e.g); e.impl.host = e.g; });
+      // transitions at each boundary, chosen by the scene's `out`
+      const bounds = FILM.scenes.slice(0, -1).map((s, i) => ({ t: FILM.scenes[i + 1].start, out: s.out, a: s.same_as || s.id, b: FILM.scenes[i + 1].same_as || FILM.scenes[i + 1].id }));
+      const ovl = $("ovl"); if (window.OVERLAY && window.OVERLAY.build) window.OVERLAY.build(ovl);
+
+      function render(t) {
+        X.boil(t);
+        list.forEach((e) => { const vis = e.wins.some(([a, b]) => t >= a && t < b); e.g.setAttribute("display", vis ? "inline" : "none"); e.impl.render(t, vis); });
+        let dip = 0, warm = 0;
+        list.forEach((e) => X.whip(e.g, 0));
+        bounds.forEach((b) => {
+          const d = t - b.t;
+          if (b.out === "whip") { const w = Math.max(0, 1 - Math.abs(d) / 0.22) * 26; const e = list.find((x) => x.id === (d < 0 ? b.a : b.b)); if (e && w > 0) X.whip(e.g, w); }
+          else if (b.out === "dip") dip = Math.max(dip, win(t, b.t - 0.4, b.t + 0.14, 0.38, 0.12));
+          else if (b.out === "cut") dip = Math.max(dip, win(t, b.t - 0.05, b.t + 0.08, 0.05, 0.08) * 0.45);
+          else if (b.out === "window-zoom") warm = Math.max(warm, win(t, b.t - 0.2, b.t + 0.35, 0.2, 0.35));
+        });
+        const last = FILM.scenes[FILM.scenes.length - 1];
+        if (last && last.out === "end") dip = Math.max(dip, prog(t, FILM.duration - 0.25, FILM.duration) * 0);
+        $("dip").style.opacity = dip.toFixed(3); $("warm").style.opacity = warm.toFixed(3);
+        const fl = list.reduce((m, e) => Math.max(m, e.impl.flashAt ? e.impl.flashAt(t) : 0), 0);
+        $("flashW").style.opacity = (fl * 0.22).toFixed(3);
+        const nn = (FILM.notes || []).find((n) => t >= n.from && t < n.to);
+        if (nn) { if ($("note").textContent !== nn.text) $("note").textContent = nn.text; $("note").style.opacity = (0.82 * win(t, nn.from, nn.to, 0.3, 0.2)).toFixed(3); } else $("note").style.opacity = 0;
+        if (window.OVERLAY && window.OVERLAY.render) window.OVERLAY.render(t);
+        const g = Math.floor(t * 12); $("grain").style.transform = `translate(${((R.hash(g) - 0.5) * 60).toFixed(0)}px,${((R.hash(g + 7) - 0.5) * 60).toFixed(0)}px)`;
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: FILM.duration, duration: FILM.duration, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["film"] = tl;
+    })();
+  </script>
+</template>
